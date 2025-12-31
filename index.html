@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=0" />
+  <title>Happy New Year, นกยูง 🎇</title>
+
+  <style>
+    :root{
+      --bg:#ffffff; --text:#1b1b1b; --muted:#5a5a5a;
+      --red:#d61f2a; --card:#ffffff; --border:#f0f0f0;
+      --shadow: 0 18px 40px rgba(0,0,0,.08); --radius: 20px;
+    }
+    *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", Arial;
+      background: radial-gradient(1200px 700px at 20% -10%, rgba(214,31,42,.10), transparent 60%), #ffffff;
+      color:var(--text); overflow-x:hidden;
+    }
+
+    .page { display: none; min-height: 100vh; width: 100%; }
+    .page.active { display: block; animation: fadeIn 0.8s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .snow-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .snowflake { position: absolute; background: var(--red); opacity: 0.15; border-radius: 50%; animation: fall linear infinite; }
+    @keyframes fall { to { transform: translateY(100vh); } }
+    #fxCanvas{ position:fixed; inset:0; z-index:10000; pointer-events:none; }
+    
+    header { position:relative; z-index:1; padding:60px 18px 20px; text-align:center; }
+    .headline-accent{ display:inline-block; color:var(--red); animation: heartbeat 2s infinite; }
+    @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+    .card{ background:white; border:1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding:25px; transition: 0.3s; position: relative; z-index: 1; }
+    .btn{ border:none; padding:14px 20px; border-radius:12px; font-weight:bold; cursor:pointer; transition:0.3s; background:var(--red); color:white; width:100%; outline: none; }
+    .btn:hover{ opacity: 0.9; transform: translateY(-2px); }
+    .btn:active{ transform: scale(0.98); }
+    
+    .music-box { position: fixed; top: 15px; right: 15px; z-index: 5000; background: white; padding: 8px 15px; border-radius: 50px; display: flex; gap: 10px; align-items: center; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .m-btn { border: none; background: var(--red); color: white; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    .scratch-area-small { position: relative; width: 100%; height: 150px; background: #fff5f5; border-radius: 15px; overflow: hidden; margin: 15px 0; border: 1px dashed var(--red); }
+    .scratch-canvas-small { position: absolute; top: 0; left: 0; z-index: 2; touch-action: none; cursor: crosshair; }
+    .scratch-content-small { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 15px; z-index: 1; font-weight: bold; color: var(--red); text-align: center; font-size: 16px; line-height: 1.4; }
+
+    .wrap{ max-width: 1000px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 1.2fr 0.8fr; }
+    @media (max-width: 850px){ .wrap{ grid-template-columns: 1fr; } }
+    
+    .wish-box { background:rgba(214,31,42,0.05); padding:20px; border-radius:15px; border-left:5px solid var(--red); font-size:15px; line-height:1.7; cursor: pointer; transition: 0.2s; }
+    .wish-box:hover { background:rgba(214,31,42,0.08); }
+
+    .diary-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; place-items: center; z-index: 11000; backdrop-filter: blur(8px); padding: 20px; }
+    .diary-overlay.active { display: grid; }
+    .diary-modal { background: #fffdf5; width: 100%; max-width: 500px; border-radius: 15px; padding: 30px; max-height: 85vh; overflow-y: auto; background-image: radial-gradient(#d1d1d1 1px, transparent 1px); background-size: 25px 25px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+
+<div class="snow-container" id="snowContainer"></div>
+<canvas id="fxCanvas"></canvas>
+
+<div class="music-box" id="globalMusicBox" style="display:none;">
+  <span style="font-size: 10px; font-weight: bold;">MUSIC</span>
+  <button class="m-btn" id="playBtn">▶</button>
+  <button class="m-btn" style="background:#eee; color:#333" id="muteBtn">🔊</button>
+</div>
+
+<div id="page1" class="page active">
+  <header>
+    <h1>Happy New Year <span class="headline-accent">นกยูง</span> 🎇</h1>
+    <p style="color:var(--muted); font-size:16px;">ขอบคุณที่เป็นความสุขให้เราตลอดปีที่ผ่านมานะ</p>
+    <div id="countdown" style="font-weight: 800; color: var(--red); margin-top:10px; font-size: 1.2rem;">รอนับถอยหลังสู่ปี 2026...</div>
+  </header>
+
+  <main class="wrap">
+    <div>
+      <section class="card">
+        <h2>Our Memories 📸</h2>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:15px;">
+          <img src="https://i.ibb.co/JWZxdKbt/image.png" style="width:100%; border-radius:15px; aspect-ratio:1/1; object-fit:cover;">
+          <img src="https://i.ibb.co/Cpd30qBg/image.png" style="width:100%; border-radius:15px; aspect-ratio:1/1; object-fit:cover;">
+        </div>
+        <div class="wish-box" id="wishBox">
+          <b>💌 HNY Wish:</b> <span id="wishText">ขอให้ปีนี้เป็นปีที่ใจดีกับยูนะ สุขภาพแข็งแรง นอนอิ่ม กินแซ่บ เข้ามหาลัยที่อยากเข้าให้ได้นะ เราอยู่ข้างยูเสมอ 🤍</span>
+          <div style="font-size: 10px; color: var(--red); margin-top: 10px; opacity: 0.6;">(ลองแตะที่ข้อความสิ!)</div>
+        </div>
+      </section>
+      
+      <section class="card" style="margin-top:20px; text-align:center; background: linear-gradient(to bottom, #ffffff, #fff5f5);">
+        <h3>มีความลับอีกอย่างเตรียมไว้ให้...</h3>
+        <button class="btn" style="background:linear-gradient(45deg, #d61f2a, #ff4d4d); width: auto; padding: 15px 40px;" onclick="goToPage2()">ไปรับของขวัญ ➔</button>
+      </section>
+    </div>
+
+    <div>
+      <iframe data-testid="embed-iframe" style="border-radius:12px" 
+      src="https://open.spotify.com/embed/track/2eyWFRvT7lOQmqfXI25oR1?utm_source=generator" 
+      width="100%" height="352" frameBorder="0" allowfullscreen="" 
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+      loading="lazy"></iframe>
+      <section class="card" style="margin-bottom:20px;">
+        <h2 style="margin-top:0;">Watchlist 🎬</h2>
+        <div id="movieList"></div>
+      </section>
+
+      <button class="btn" style="background:#5a5a5a;" onclick="openDiary()">Open Diary 📖</button>
+    </div>
+  </main>
+</div>
+
+<div id="page2" class="page">
+  <header>
+    <h1>HNY 2026 For <span class="headline-accent">นกยูง</span> 🎁</h1>
+    <p style="color:var(--muted); font-size: 14px;">เราเตรียมของขวัญไว้ให้ 3 ใบ ขูดให้ครบนะ (ขูดให้หมดทุกอันเลยนะ!)</p>
+  </header>
+
+  <main style="max-width: 1000px; margin: 0 auto; padding: 0 20px 50px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+      <div class="card">
+        <div style="font-size: 14px; font-weight: bold;">ใบที่ 1: คำอวยพร 💌</div>
+        <div class="scratch-area-small"><div class="scratch-content-small" id="text1"></div><canvas id="canvas1" class="scratch-canvas-small"></canvas></div>
+        <button class="btn" style="background:#f5f5f5; color:#555;" onclick="initScratchSmall(0)">สุ่มใหม่</button>
+      </div>
+      <div class="card">
+        <div style="font-size: 14px; font-weight: bold;">ใบที่ 2: ของขวัญ 🎁</div>
+        <div class="scratch-area-small"><div class="scratch-content-small" id="text2"></div><canvas id="canvas2" class="scratch-canvas-small"></canvas></div>
+        <button class="btn" style="background:#f5f5f5; color:#555;" onclick="initScratchSmall(1)">สุ่มใหม่</button>
+      </div>
+      <div class="card">
+        <div style="font-size: 14px; font-weight: bold;">ใบที่ 3: สิ่งที่อยากทำ 🎬</div>
+        <div class="scratch-area-small"><div class="scratch-content-small" id="text3"></div><canvas id="canvas3" class="scratch-canvas-small"></canvas></div>
+        <button class="btn" style="background:#f5f5f5; color:#555;" onclick="initScratchSmall(2)">สุ่มใหม่</button>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:50px;"><button class="btn" style="width:200px; background:#eee; color:#666;" onclick="location.reload()">⬅ กลับหน้าแรก</button></div>
+  </main>
+</div>
+
+<div class="diary-overlay" id="diaryOverlay">
+  <div class="diary-modal">
+    <div style="color:var(--red); font-weight:800; border-bottom:2px solid var(--red); margin-bottom:20px; font-size:1.5rem; text-align:center; padding-bottom: 10px;">Diary ถึงนกยูง ✍️</div>
+    <div style="white-space:pre-wrap; line-height:1.8; color:#444; font-size: 15px;">ถึง นกยูง...
+
+ปีที่ผ่านมาขอบคุณมากเลยนะที่เป็นรอยยิ้มและเป็นความสุขให้กัน ดีใจมากๆ ที่ได้ผ่านเรื่องราวต่างๆ มาด้วยกัน ไม่ว่าจะเรื่องดีหรือไม่ดี เราผ่านมาด้วยกันแล้วนะ
+
+ในปี 2026 นี้ เราขอให้ยูมีความสุขมากๆ ได้กินของอร่อยๆ นอนหลับฝันดีในทุกคืน และขอให้สอบติดมหาลัยที่หวังไว้ เหนื่อยเมื่อไหร่ก็หันมานะ เราพร้อมเป็นเซฟโซนและกำลังใจให้ยูเสมอ
+
+ในอนาคตเรามาสร้างความทรงจำใหม่ๆ ด้วยกันนะ ไปกินของอร่อยที่ยังไม่ได้ลอง ไปเที่ยวที่ที่เราเคยคุยกันไว้ และเติบโตไปเป็นเวอร์ชันที่ดีที่สุดพร้อมกันนะ เราจะไม่ทำให้ยูเสียใจแล้ว ปีนี้ก็ฝากตัวฝากใจด้วยนะ
+
+Happy New Year 2026 นะครับ ❤️</div>
+    <button class="btn" style="margin-top: 25px;" onclick="document.getElementById('diaryOverlay').classList.remove('active')">ปิดบันทึก</button>
+  </div>
+</div>
+
+<audio id="bgMusic" loop><source src="YOUR_MUSIC_URL_HERE.mp3" type="audio/mpeg"></audio>
+
+<script>
+  // --- CONFIG ---
+  const extraWishes = ["ปีนี้ขอให้ยูมีความสุขเท่าโลกเลยนะ ", "จะเป็นกำลังใจให้นกยูงในทุกๆเรื่องเลย สู้ๆ ", "ขอบคุณที่เป็นรอยยิ้มให้เราเสมอนะ ", "ดีใจที่มีนกยูงอยู่ในปีนี้ และปีต่อๆ ไปนะ ", "ไปกินของอร่อยๆด้วยกันอีกเยอะๆเลยนะปีนี้ "];
+  const movies = ["About Time", "While You Were Sleeping", "Titanic", "10 Things I Hate About You"];
+  const scratchData = [
+    ["ขอให้ปีนี้ใจดีกับยูนะ ", "ปีใหม่นี้ขอให้มีแต่เรื่องราวดีๆ เข้ามาหา เหมือนที่ยูเข้ามาเป็นเรื่องดีๆ ในชีวิตเรา", "ขอให้ยูสวยขึ้น 1% พอ เพราะแค่นี้ก็สวยมากๆแล้ว 😊", "ยิ้มเยอะๆ นะคนเก่ง เราชอบรอยยิ้มยูที่สุดเลย", "ขอให้ทุกความพยายามของยูปีนี้ ออกผลเป็นความสำเร็จนะคนเก่ง", "สุขภาพแข็งแรงไม่เจ็บไม่ป่วย", "อยู่กับเราไปนานๆ นะ", "เป็นปีที่ดีที่สุดของยูนะ"],
+    ["ตั๋วหนัง 1 ใบ ", "Handmade Gift ", "ตามใจ 1 วันเต็ม", "ของขวัญที่ใหญ่ที่สุดในโลกก็คือเราไง!", "มื้ออร่อยร้านโปรด 1 มื้อ", "เครื่องดื่มโปรด 1 แก้ว 🧋", "ของขวัญระดับ secret ", "น้องตุ๊กตานุ่มนิ่ม", "เปย์สกิน ROV (ห้ามปฏิเสธนะ)", "ของที่มีคู่กัน "],
+    ["ไปดูพระอาทิตย์ตกด้วยกัน ", "ไปคาเฟ่ที่ยูชอบแล้วถ่ายรูปให้เยอะๆ", "เขียนบันทึกความสุขแล้วมาเปิดอ่านสิ้นปีด้วยกัน", "แข่งกันจ้องตา ใครกะพริบตาก่อนต้องเลี้ยงชานม", "เต้นท่าแปลกๆ กลางห้าง (เราเต้นด้วย!)", "ถ่ายรูปคู่เยอะๆ 📸", "จ้องตากัน ใครหลบตาก่อนต้องหอมแก้ม", "ไปเล่นสวนสนุกแล้วถ่ายรูปตอนยูหน้าเหวอ", "ไปถ่ายรูปในตู้สติกเกอร์กัน", "ไปดูคอนเสิร์ตด้วยกัน 🎤", "ดูหนังให้ครบ 50 เรื่องในปีนี้", "ตั้งเป้าหมายเล็กๆ แล้วทำให้สำเร็จด้วยกัน", "ออกไปดูดาวหรือดูพลุด้วยกัน"]
+  ];
+  const canvasIds = ['canvas1', 'canvas2', 'canvas3'];
+  const textIds = ['text1', 'text2', 'text3'];
+
+  // --- LOGIC ---
+  function goToPage2() {
+    burstConfetti(true);
+    setTimeout(() => {
+      document.getElementById('page1').classList.remove('active');
+      document.getElementById('page2').classList.add('active');
+      document.getElementById('globalMusicBox').style.display = 'flex';
+      window.scrollTo(0,0);
+      canvasIds.forEach((_, i) => initScratchSmall(i));
+    }, 500);
+  }
+
+  function openDiary() { document.getElementById('diaryOverlay').classList.add('active'); burstConfetti(true); }
+
+  // Wish Randomizer
+  document.getElementById('wishBox').onclick = function() {
+    const text = document.getElementById('wishText');
+    text.style.opacity = 0;
+    setTimeout(() => {
+      text.innerText = extraWishes[Math.floor(Math.random() * extraWishes.length)];
+      text.style.opacity = 1;
+      burstConfetti(true);
+    }, 200);
+  };
+
+  // Movie List
+  const mList = document.getElementById('movieList');
+  movies.forEach((m, i) => {
+    const div = document.createElement('div');
+    div.style.padding = '12px'; div.style.borderBottom = '1px solid #eee'; div.style.cursor = 'pointer';
+    div.innerHTML = `<b>${i+1}. ${m}</b>`;
+    div.onclick = () => { showToast(`จองคิวไปดู ${m} ด้วยกันนะ! 🎬`); burstConfetti(true); };
+    mList.appendChild(div);
+  });
+
+  // Countdown
+  function updateCountdown() {
+    const target = new Date("January 1, 2026 00:00:00").getTime();
+    const now = new Date().getTime();
+    const diff = target - now;
+    if (diff <= 0) { document.getElementById("countdown").innerHTML = "HAPPY NEW YEAR 2026! 🎇"; return; }
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+    document.getElementById("countdown").innerHTML = `เหลืออีก ${h} ชม. ${m} นาที ${s} วินาที 🎁`;
+  }
+  setInterval(updateCountdown, 1000);
+
+  // Scratch Card Core
+  function initScratchSmall(index) {
+    const canvas = document.getElementById(canvasIds[index]);
+    if(!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const container = canvas.parentElement;
+    canvas.width = container.offsetWidth; canvas.height = 150;
+    
+    ctx.globalCompositeOperation = 'source-over';
+    document.getElementById(textIds[index]).innerText = scratchData[index][Math.floor(Math.random() * scratchData[index].length)];
+    
+    ctx.fillStyle = '#d0d0d0'; 
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#888'; 
+    ctx.font = "bold 15px Arial"; 
+    ctx.textAlign = "center"; 
+    ctx.fillText("ขูดตรงนี้เลย ✨", canvas.width/2, 80);
+
+    let isDrawing = false;
+    const scratch = (e) => {
+      if(!isDrawing) return;
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.arc(x, y, 25, 0, Math.PI*2); ctx.fill();
+    };
+    
+    canvas.onmousedown = (e) => { isDrawing = true; scratch(e); };
+    window.addEventListener('mouseup', () => isDrawing = false);
+    canvas.onmousemove = scratch;
+    canvas.ontouchstart = (e) => { isDrawing = true; scratch(e); };
+    canvas.ontouchmove = (e) => { e.preventDefault(); scratch(e); };
+  }
+
+  // FX & Audio
+  const music = document.getElementById('bgMusic');
+  document.getElementById('playBtn').onclick = (e) => {
+    if(music.paused) { music.play().catch(()=>showToast("กรุณาใส่ลิงก์เพลงในโค้ดก่อนนะ!")); e.target.innerText = "⏸"; } 
+    else { music.pause(); e.target.innerText = "▶"; }
+  };
+  document.getElementById('muteBtn').onclick = (e) => { music.muted = !music.muted; e.target.innerText = music.muted ? "🔇" : "🔊"; };
+
+  const fxCanvas = document.getElementById('fxCanvas');
+  const fxc = fxCanvas.getContext('2d');
+  let pieces = [];
+  function resize() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
+  window.onresize = resize; resize();
+
+  function burstConfetti(withHearts) {
+    for(let i=0; i<80; i++) {
+      pieces.push({ x: window.innerWidth/2, y: window.innerHeight/2, vx: (Math.random()-0.5)*15, vy: (Math.random()-0.5)*15, size: Math.random()*8+4, color: `hsl(${Math.random()*360}, 80%, 60%)`, life: 1, isHeart: withHearts && Math.random() > 0.4 });
+    }
+  }
+  function drawFX() {
+    fxc.clearRect(0,0,fxCanvas.width, fxCanvas.height);
+    pieces.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.2; p.life -= 0.015; fxc.globalAlpha = p.life;
+      if (p.isHeart) { fxc.font = `${p.size*2}px Arial`; fxc.fillText("❤️", p.x, p.y); } 
+      else { fxc.fillStyle = p.color; fxc.fillRect(p.x, p.y, p.size, p.size); }
+      if(p.life <= 0) pieces.splice(i, 1);
+    });
+    requestAnimationFrame(drawFX);
+  }
+  drawFX();
+
+  function showToast(m) {
+    const t = document.createElement('div'); t.style.position = 'fixed'; t.style.bottom = '100px'; t.style.left = '50%'; t.style.transform = 'translateX(-50%)'; t.style.background = 'rgba(0,0,0,0.8)'; t.style.color = 'white'; t.style.padding = '12px 25px'; t.style.borderRadius = '50px'; t.style.zIndex = '12000'; t.style.fontSize = '14px'; t.innerText = m;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 2500);
+  }
+
+  setInterval(() => {
+    const s = document.createElement('div'); s.className = 'snowflake';
+    s.style.width = '4px'; s.style.height = '4px'; s.style.left = Math.random()*100+'vw'; s.style.animationDuration = Math.random()*3+5+'s';
+    document.getElementById('snowContainer').appendChild(s); setTimeout(() => s.remove(), 8000);
+  }, 800);
+
+</script>
+</body>
+</html>
